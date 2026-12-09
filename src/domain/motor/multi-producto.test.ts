@@ -3,9 +3,13 @@ import { describe, expect, it } from "vitest";
 
 import { CONFIGURACION_INICIAL, type Calculo } from "@/domain/types";
 
-import { calcularResumenMultiProducto, type ItemMultiProducto } from "./multi-producto";
-
-import { analizarPrecioItem, calcularResumenMultiProductoConPrecio } from "./multi-producto";
+import {
+  analizarPrecioItem,
+  calcularResumenMultiProducto,
+  calcularResumenMultiProductoConPrecio,
+  simularEscenarioMultiProducto,
+  type ItemMultiProducto,
+} from "./multi-producto";
 
 type Entrada = Pick<
   Calculo,
@@ -197,5 +201,128 @@ describe("multi-producto: precio y punto de equilibrio por ítem (paso 4)", () =
     const r = calcularResumenMultiProductoConPrecio(kioscoBase("50000"), items);
     expect(dec(r.items[0].analisisPrecio?.precioUnitario ?? null)).toBe("1333.33");
     expect(r.items[0].analisisPrecio?.viable).toBe(true);
+  });
+});
+
+describe("multi-producto: simulación de escenarios (paso 5)", () => {
+  it("calcula variaciones porcentuales en insumos y precio y la ganancia mensual por ítem y total", () => {
+    const items: ItemMultiProducto[] = [
+      {
+        id: "alfajor",
+        nombre: "Alfajor simple",
+        volumenMensual: "300",
+        costoVariableUnitario: "500",
+        precio: { modo: "manual", margenPct: "", precioManual: "1000" },
+      },
+      {
+        id: "agua",
+        nombre: "Agua mineral",
+        volumenMensual: "100",
+        costoVariableUnitario: "800",
+        precio: { modo: "manual", margenPct: "", precioManual: "1200" },
+      },
+    ];
+
+    const base = calcularResumenMultiProductoConPrecio(kioscoBase("100000"), items);
+    const sim = simularEscenarioMultiProducto(base, {
+      insumosPct: "20",
+      precioPct: "10",
+      produccionPct: "0",
+    });
+
+    expect(sim.items[0].costoVariableUnitarioSimulado).toBe("600");
+    expect(sim.items[0].precioUnitarioSimulado).toBe("1100");
+    expect(sim.items[0].contribucionUnitariaSimulada).toBe("500");
+    expect(sim.items[0].puntoEquilibrioUnidadesSimulado).toBe("150");
+    expect(sim.items[0].gananciaMensualSimulada).toBe("75000");
+    expect(sim.items[0].viableSimulado).toBe(true);
+
+    expect(sim.items[1].costoVariableUnitarioSimulado).toBe("960");
+    expect(sim.items[1].precioUnitarioSimulado).toBe("1320");
+    expect(sim.items[1].contribucionUnitariaSimulada).toBe("360");
+    expect(sim.items[1].puntoEquilibrioUnidadesSimulado).toBe("70");
+    expect(sim.items[1].gananciaMensualSimulada).toBe("11000");
+    expect(sim.items[1].viableSimulado).toBe(true);
+
+    expect(sim.volumenTotalSimulado).toBe("400");
+    expect(sim.facturacionTotalSimulada).toBe("462000");
+    expect(sim.costoTotalMensualSimulado).toBe("376000");
+    expect(sim.gananciaMensualTotalSimulada).toBe("86000");
+    expect(sim.tieneImportesInvalidos).toBe(false);
+  });
+
+  it("permite recalcular el prorrateo si cambia el volumen simulado y recalcularProrrateo es true", () => {
+    // Base: fijos $100.000, volúmenes 300 y 100 (proporciones 0.75 y 0.25).
+    // Con produccionPct: "100": volúmenes 600 y 200 (total 800), proporciones 0.75 y 0.25.
+    const items: ItemMultiProducto[] = [
+      {
+        id: "alfajor",
+        nombre: "Alfajor simple",
+        volumenMensual: "300",
+        costoVariableUnitario: "500",
+        precio: { modo: "manual", margenPct: "", precioManual: "1000" },
+      },
+      {
+        id: "agua",
+        nombre: "Agua mineral",
+        volumenMensual: "100",
+        costoVariableUnitario: "800",
+        precio: { modo: "manual", margenPct: "", precioManual: "1200" },
+      },
+    ];
+
+    const base = calcularResumenMultiProductoConPrecio(kioscoBase("100000"), items);
+    const sim = simularEscenarioMultiProducto(base, {
+      produccionPct: "100",
+      recalcularProrrateo: true,
+    });
+
+    expect(sim.volumenTotalSimulado).toBe("800");
+    expect(sim.items[0].volumenSimulado).toBe("600");
+    expect(sim.items[0].proporcionCostoFijo).toBe("0.75");
+    expect(sim.items[1].volumenSimulado).toBe("200");
+    expect(sim.items[1].proporcionCostoFijo).toBe("0.25");
+  });
+
+  it("marca viableSimulado: false y equilibrio null si el escenario deja la contribución en cero o negativa", () => {
+    const items: ItemMultiProducto[] = [
+      {
+        id: "p1",
+        nombre: "Producto ajustado",
+        volumenMensual: "100",
+        costoVariableUnitario: "800",
+        precio: { modo: "manual", margenPct: "", precioManual: "1000" },
+      },
+    ];
+
+    const base = calcularResumenMultiProductoConPrecio(kioscoBase("50000"), items);
+    // Si suben insumos +50% (CVU -> 1200) y el precio queda en 1000, contribución = -200.
+    const sim = simularEscenarioMultiProducto(base, { insumosPct: "50" });
+
+    expect(sim.items[0].viableSimulado).toBe(false);
+    expect(sim.items[0].contribucionUnitariaSimulada).toBe("-200");
+    expect(sim.items[0].puntoEquilibrioUnidadesSimulado).toBeNull();
+    expect(sim.items[0].facturacionMinimaSimulada).toBeNull();
+  });
+
+  it("limita las variaciones porcentuales al rango de -50 % a +100 %", () => {
+    const items: ItemMultiProducto[] = [
+      {
+        id: "p1",
+        nombre: "Producto base",
+        volumenMensual: "100",
+        costoVariableUnitario: "500",
+        precio: { modo: "manual", margenPct: "", precioManual: "1000" },
+      },
+    ];
+
+    const base = calcularResumenMultiProductoConPrecio(kioscoBase("50000"), items);
+    const arriba = simularEscenarioMultiProducto(base, { precioPct: "500" });
+    const topeArriba = simularEscenarioMultiProducto(base, { precioPct: "100" });
+    expect(arriba.items[0].precioUnitarioSimulado).toBe(topeArriba.items[0].precioUnitarioSimulado);
+
+    const abajo = simularEscenarioMultiProducto(base, { insumosPct: "-90" });
+    const topeAbajo = simularEscenarioMultiProducto(base, { insumosPct: "-50" });
+    expect(abajo.items[0].costoVariableUnitarioSimulado).toBe(topeAbajo.items[0].costoVariableUnitarioSimulado);
   });
 });

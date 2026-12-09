@@ -4,12 +4,18 @@ import { z } from "zod";
 import {
   calcularResumenMultiProducto,
   calcularResumenMultiProductoConPrecio,
+  simularEscenarioMultiProducto,
 } from "@/domain/motor/multi-producto";
 import { detallesDeZod, errorJson, leerJsonLimitado } from "@/server/http";
 
 const importe = z
   .string()
   .regex(/^(-?\d{1,15}(\.\d{1,10})?)?$/, "Importe inválido: usá punto decimal y solo números.");
+
+const variacionPct = z.union([
+  z.string().regex(/^(-?\d{1,4}(\.\d{1,10})?)?$/, "Porcentaje inválido."),
+  z.number().finite(),
+]);
 
 const id = z
   .string()
@@ -55,6 +61,15 @@ const costoVariableSchema = z.object({
   base: z.enum(["unidad", "lote"]).optional(),
 });
 
+const escenarioSchema = z
+  .object({
+    insumosPct: variacionPct.optional(),
+    precioPct: variacionPct.optional(),
+    produccionPct: variacionPct.optional(),
+    recalcularProrrateo: z.boolean().optional(),
+  })
+  .optional();
+
 const esquemaMultiProducto = z.object({
   calculo: z.object({
     configuracion: z.object({
@@ -92,11 +107,13 @@ const esquemaMultiProducto = z.object({
   }),
   items: z.array(itemMultiProducto).min(1, "Agregá al menos un producto."),
   precioPorDefecto: configPrecio.optional(),
+  escenario: escenarioSchema,
 });
 
 /**
  * POST /api/calculos/multi-producto
- * Calcula el prorrateo de costos fijos, costo unitario y (si se indica) análisis de precio por producto.
+ * Calcula el prorrateo de costos fijos, costo unitario, análisis de precio (Paso 4)
+ * y, si se envía `escenario`, la proyección de simulación (Paso 5).
  */
 export async function POST(request: Request) {
   try {
@@ -117,15 +134,17 @@ export async function POST(request: Request) {
       Boolean(validado.data.precioPorDefecto) ||
       validado.data.items.some((item) => Boolean(item.precio));
 
-    const resumen = tienePrecio
-      ? calcularResumenMultiProductoConPrecio(
-          validado.data.calculo,
-          validado.data.items,
-          validado.data.precioPorDefecto,
-        )
-      : calcularResumenMultiProducto(validado.data.calculo, validado.data.items);
+    const resumen = calcularResumenMultiProductoConPrecio(
+      validado.data.calculo,
+      validado.data.items,
+      validado.data.precioPorDefecto,
+    );
 
-    return NextResponse.json({ resumen }, { status: 200 });
+    const simulacion = validado.data.escenario
+      ? simularEscenarioMultiProducto(resumen, validado.data.escenario)
+      : null;
+
+    return NextResponse.json({ resumen, simulacion }, { status: 200 });
   } catch (error) {
     console.error("POST /api/calculos/multi-producto", error);
     return errorJson(500, "error_interno", "No pudimos calcular el resumen multi-producto.");
