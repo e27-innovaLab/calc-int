@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { AccesoCuenta } from "@/components/calculadora/acceso-cuenta";
 import { Logo, PieHome } from "@/components/calculadora/cabecera";
 import { BotonLink } from "@/components/ui/boton";
+import { RESERVA_SEMIBOLD } from "@/components/ui/reserva-semibold";
 
 /** Íconos de línea (estilo del diseño de Figma). Son decorativos: el texto de al lado ya dice lo mismo. */
 function Icono({ children }: { children: ReactNode }) {
@@ -168,7 +169,7 @@ function Insignia({ children }: { children: ReactNode }) {
 }
 
 /** Espaciado entre secciones: 120px en escritorio (comentario #24 del Figma). Las anclas dejan lugar al header fijo. */
-const SECCION = "scroll-mt-20 px-4 py-20 sm:px-6 lg:py-[120px]";
+const SECCION = "scroll-mt-24 px-4 py-20 sm:px-6 lg:py-[120px]";
 const CONTENIDO = "mx-auto flex w-full max-w-5xl flex-col";
 
 /** Header fijo arriba (comentario #22) con menú de anclas a las secciones (#23). */
@@ -180,12 +181,13 @@ function CabeceraHome() {
           <Logo />
         </Link>
         <nav aria-label="Secciones" className="hidden lg:block">
-          <ul className="flex items-center gap-8 text-sm text-gray-900">
+          <ul className="flex items-center gap-8 text-sm font-medium text-gray-900">
             {SECCIONES.map((s) => (
               <li key={s.href}>
                 <a
                   href={s.href}
-                  className="rounded underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
+                  data-text={s.texto}
+                  className={`${RESERVA_SEMIBOLD} items-center rounded hover:font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700`}
                 >
                   {s.texto}
                 </a>
@@ -194,10 +196,13 @@ function CabeceraHome() {
           </ul>
         </nav>
         <div className="flex items-center gap-3 sm:gap-5">
-          <AccesoCuenta />
-          <BotonLink href="/calculadora/producto" className="px-4 sm:px-6">
-            Empezar<span className="sr-only sm:not-sr-only">&nbsp;mi cálculo</span>
+          {/* Un solo span: así el gap-2 del botón no se suma al &nbsp; entre «Empezar» y «mi cálculo». */}
+          <BotonLink href="/calculadora/producto">
+            <span>
+              Empezar<span className="sr-only sm:not-sr-only">&nbsp;mi cálculo</span>
+            </span>
           </BotonLink>
+          <AccesoCuenta />
         </div>
       </div>
     </header>
@@ -222,7 +227,7 @@ export default function Home() {
               Ordená tus costos, valorá tu tiempo y encontrá un precio que sostenga tu negocio.
             </p>
             <div className="flex flex-col items-start gap-3">
-              <BotonLink href="/calculadora/producto" variante="celeste" className="px-9 py-4 text-base font-medium">
+              <BotonLink href="/calculadora/producto" variante="celeste" tamano="lg">
                 Empezar mi cálculo
               </BotonLink>
               <p className="text-sm text-white">No necesitás cuenta. Tu borrador queda solo en tu navegador.</p>
@@ -378,12 +383,12 @@ export default function Home() {
           </div>
         </section>
 
-        <section aria-labelledby="cierre" className="bg-primary-900 px-4 py-24 sm:px-6">
+        <section aria-labelledby="cierre" className="bg-primary-900 px-4 py-20 sm:px-6 lg:py-[120px]">
           <div className="mx-auto flex max-w-5xl flex-col items-center gap-10 text-center">
             <h2 id="cierre" className="text-2xl font-semibold text-white sm:text-3xl">
               Tu precio merece un cálculo. Empezá ahora.
             </h2>
-            <BotonLink href="/calculadora/producto" variante="celeste" className="px-9 py-4 text-base font-medium">
+            <BotonLink href="/calculadora/producto" variante="celeste" tamano="lg">
               Empezar mi cálculo
             </BotonLink>
           </div>

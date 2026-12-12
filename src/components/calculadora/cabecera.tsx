@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { RESERVA_SEMIBOLD } from "@/components/ui/reserva-semibold";
+
 interface PropsCabecera {
   /** Centro de la cabecera: la barra de pasos. */
   centro?: ReactNode;
@@ -71,14 +73,15 @@ export function PieHome({ enlaces }: { enlaces: EnlacePie[] }) {
   return (
     <footer className="mt-auto bg-gray-100">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 md:flex-row md:justify-between">
-        <div className="flex flex-col gap-6">
+        {/* Escritorio: logo y lema arriba, aviso y créditos abajo (la columna se estira al alto de los enlaces). */}
+        <div className="flex flex-col gap-6 md:justify-between">
           <div>
             <Logo />
             <p className="mt-1 text-sm text-gray-700">{LEMA}</p>
           </div>
           <div className="flex flex-col gap-1.5">
             <p className="text-xs text-gray-700">{AVISO_LEGAL}</p>
-            <p className="text-sm text-gray-900">{CREDITOS}</p>
+            <p className="text-sm font-medium text-gray-900">{CREDITOS}</p>
           </div>
         </div>
         <nav aria-label="Enlaces del pie">
@@ -88,7 +91,8 @@ export function PieHome({ enlaces }: { enlaces: EnlacePie[] }) {
               <li key={e.href}>
                 <a
                   href={e.href}
-                  className="inline-flex min-h-11 items-center rounded underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 md:min-h-0"
+                  data-text={e.texto}
+                  className={`${RESERVA_SEMIBOLD} min-h-11 items-start justify-center rounded hover:font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 md:min-h-0 md:items-end`}
                 >
                   {e.texto}
                 </a>
