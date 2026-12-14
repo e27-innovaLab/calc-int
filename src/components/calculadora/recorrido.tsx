@@ -16,16 +16,6 @@ import { Onboarding } from "./onboarding";
 import { Pasos } from "./pasos";
 import { ResumenEnVivo } from "./resumen-en-vivo";
 
-/** Píldora con el nombre del producto (o «Sin nombre» mientras no se cargó). */
-function NombreDelProducto() {
-  const nombre = useCalculoStore((s) => s.calculo.configuracion.nombre).trim();
-  return (
-    <span className="min-w-0 max-w-24 truncate rounded-md bg-warning-100 px-2.5 py-1 text-xs font-semibold text-gray-900 md:max-w-40">
-      {nombre || "Sin nombre"}
-    </span>
-  );
-}
-
 /** «Reiniciar»: borra el borrador y vuelve al paso 1, previa confirmación. */
 function BotonReiniciar({ alReiniciar }: { alReiniciar: () => void }) {
   const router = useRouter();
@@ -146,12 +136,8 @@ export function Recorrido({ children }: { children: ReactNode }) {
             <div className="hidden shrink-0 md:block">
               <MenuUsuario compacto />
             </div>
-            {hidratado ? (
-              <>
-                <NombreDelProducto />
-                <BotonReiniciar alReiniciar={() => setVersion((v) => v + 1)} />
-              </>
-            ) : null}
+            {/* Sin el nombre del producto: ya está en el resumen lateral (doc de UX/UI, punto 7). */}
+            {hidratado ? <BotonReiniciar alReiniciar={() => setVersion((v) => v + 1)} /> : null}
           </div>
         }
       />

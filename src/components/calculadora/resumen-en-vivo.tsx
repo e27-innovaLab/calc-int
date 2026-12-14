@@ -63,8 +63,14 @@ export function ResumenEnVivo() {
         onClick={() => setAbiertoMovil((v) => !v)}
         className="flex min-h-11 w-full items-center justify-between gap-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 lg:hidden"
       >
-        <span className="text-xs font-bold uppercase tracking-widest text-primary-900">Resumen en vivo</span>
-        <span className="flex items-center gap-2 text-sm font-bold text-gray-900">
+        {/* En celular, el nombre del producto va acá (ya no está en la cabecera). Abierto no hace falta: el panel lo muestra. */}
+        <span className="flex min-w-0 flex-col">
+          <span className="text-xs font-bold uppercase tracking-widest text-primary-900">Resumen en vivo</span>
+          {abiertoMovil ? null : (
+            <span className="truncate text-sm font-semibold text-gray-900">{nombre.trim() || "Tu producto"}</span>
+          )}
+        </span>
+        <span className="flex shrink-0 items-center gap-2 text-sm font-bold text-gray-900">
           {costoUnitarioListo ? formatearMonto(resumen.costoUnitario) : "—"}
           <span aria-hidden="true">{abiertoMovil ? "▲" : "▼"}</span>
         </span>
