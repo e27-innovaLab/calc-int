@@ -1,11 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 
 import { Boton, BotonLink } from "@/components/ui/boton";
 import { Tarjeta } from "@/components/ui/tarjeta";
-import { authClient, signOut, useSession } from "@/lib/auth-client";
+import { authClient, useSession } from "@/lib/auth-client";
 
 const LARGO_MAXIMO_NOMBRE = 60;
 
@@ -38,12 +37,10 @@ export function FormularioAjustes() {
 }
 
 function Formulario({ nombreInicial, email }: { nombreInicial: string; email: string }) {
-  const router = useRouter();
   const id = useId();
   const [nombre, setNombre] = useState(nombreInicial);
   const [guardado, setGuardado] = useState(nombreInicial);
   const [guardando, setGuardando] = useState(false);
-  const [saliendo, setSaliendo] = useState(false);
   const [mensaje, setMensaje] = useState<{ texto: string; error: boolean } | null>(null);
 
   const limpio = nombre.trim();
@@ -68,17 +65,13 @@ function Formulario({ nombreInicial, email }: { nombreInicial: string; email: st
     setMensaje({ texto: "Listo, guardamos tu nombre.", error: false });
   }
 
-  async function alCerrarSesion() {
-    setSaliendo(true);
-    await signOut();
-    router.push("/");
-  }
-
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <p className="text-xs font-bold uppercase tracking-widest text-gray-900">Sesión: {email}</p>
-        <h1 className="mt-1 text-2xl font-semibold text-gray-900">Ajustes</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-gray-900">Ajustes</h1>
+        <p className="mt-1 text-sm text-gray-700">
+          Sesión iniciada como <span className="font-semibold">{guardado.trim() || email}</span>
+        </p>
       </div>
 
       <Tarjeta>
@@ -122,9 +115,6 @@ function Formulario({ nombreInicial, email }: { nombreInicial: string; email: st
           <div className="flex flex-wrap gap-3">
             <Boton type="submit" disabled={!hayCambios || guardando} aria-busy={guardando}>
               {guardando ? "Guardando…" : "Guardar cambios"}
-            </Boton>
-            <Boton variante="secundario" onClick={alCerrarSesion} disabled={saliendo} className="text-gray-900">
-              {saliendo ? "Cerrando sesión…" : "Cerrar sesión"}
             </Boton>
           </div>
 
