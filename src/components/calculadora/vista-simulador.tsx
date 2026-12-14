@@ -118,7 +118,11 @@ function Simulador() {
           {producto ? <p className="text-sm font-semibold">{producto}</p> : null}
         </div>
         {/* Figma: cinco datos, con el margen neto entre el precio y el punto de equilibrio. */}
-        <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-5">
+        {/*
+          Los montos se ven siempre completos: cinco columnas no alcanzan para valores de 24 px. Desde tablet van en dos
+          filas (3 + 2) alineadas; en celular cada dato ocupa lo que necesita y baja de línea si no entra.
+        */}
+        <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-4 sm:grid sm:grid-cols-3 sm:gap-x-4">
           <DatoBase etiqueta="Costo unitario" valor={formatearMonto(base.costoUnitario)} />
           <DatoBase etiqueta="Precio de venta" valor={formatearMonto(base.precio)} />
           <DatoBase etiqueta="Margen neto" valor={formatearPorcentaje(base.margenNetoPct)} />
@@ -302,9 +306,9 @@ function PestanasEscenarios({
 function DatoBase({ etiqueta, valor }: { etiqueta: string; valor: string }) {
   return (
     <div>
-      {/* 12 px desde tablet, como en el Figma, para que las cinco etiquetas entren en una línea. */}
+      {/* 12 px desde tablet, como en el Figma. */}
       <dt className="text-sm text-gray-200 sm:text-xs">{etiqueta}</dt>
-      <dd className="mt-0.5 text-2xl font-extrabold">{valor}</dd>
+      <dd className="mt-0.5 whitespace-nowrap text-2xl font-extrabold">{valor}</dd>
     </div>
   );
 }
