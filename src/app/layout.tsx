@@ -34,7 +34,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
-      className={`${inter.variable} h-full antialiased`}
+      // Scroll suave para las anclas de la portada. data-scroll-behavior hace que Next lo desactive al cambiar de
+      // página; quien pidió menos movimiento lo tiene desactivado desde globals.css.
+      className={`${inter.variable} h-full scroll-smooth antialiased`}
+      data-scroll-behavior="smooth"
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

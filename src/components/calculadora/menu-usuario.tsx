@@ -7,12 +7,26 @@ import { useEffect, useId, useRef, useState } from "react";
 import { signOut, useSession } from "@/lib/auth-client";
 
 /**
+ * Cuándo se ve solo la inicial, sin el nombre (que queda para lectores de pantalla):
+ *  - `true`: siempre (la cabecera de la calculadora no tiene lugar para el nombre al lado de los 5 pasos).
+ *  - `"celular"`: solo en celular; desde `sm` aparece el nombre (cabecera de la portada).
+ *  - `false`: nunca.
+ */
+type Compacto = boolean | "celular";
+
+function clasesNombre(compacto: Compacto): string {
+  // Entre `lg` y `xl` el nombre se corta antes: ahí la portada suma los enlaces a las secciones y no entraba en una fila.
+  if (compacto === "celular") return "sr-only sm:not-sr-only sm:truncate lg:max-w-20 xl:max-w-none";
+  return compacto ? "sr-only" : "truncate";
+}
+
+/**
  * Acceso a la cuenta en la parte superior derecha del recorrido.
  * Con sesión (Figma «Home-UsuarioRegistrado»): botón con la inicial y el nombre que despliega
  * «Mis cálculos», «Ajustes» y «Cerrar sesión». Sin sesión: invita a iniciar sesión.
  * «Iniciar sesión» lleva a /cuenta y, al terminar, vuelve a la pantalla donde estaba la persona.
  */
-export function MenuUsuario({ compacto = false }: { compacto?: boolean }) {
+export function MenuUsuario({ compacto = false }: { compacto?: Compacto }) {
   const { data: sesion, isPending } = useSession();
   const ruta = usePathname();
   if (isPending) return null;
@@ -31,12 +45,12 @@ export function MenuUsuario({ compacto = false }: { compacto?: boolean }) {
   return <Desplegable nombre={sesion.user.name || sesion.user.email} compacto={compacto} />;
 }
 
+// Sin color de texto: lo pone cada opción (sin tailwind-merge, dos `text-*` juntos no se pisan en orden).
 const CLASES_OPCION =
-  "flex min-h-12 w-full items-center px-4 text-left text-sm text-gray-900 hover:bg-gray-50 " +
+  "flex min-h-12 w-full items-center px-4 text-left text-sm hover:bg-gray-50 " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-700";
 
-/** `compacto`: solo la inicial (la cabecera de la calculadora no tiene lugar para el nombre al lado de los 5 pasos). */
-function Desplegable({ nombre, compacto }: { nombre: string; compacto: boolean }) {
+function Desplegable({ nombre, compacto }: { nombre: string; compacto: Compacto }) {
   const router = useRouter();
   const id = useId();
   const [abierto, setAbierto] = useState(false);
@@ -83,10 +97,19 @@ function Desplegable({ nombre, compacto }: { nombre: string; compacto: boolean }
         <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-900 text-sm font-bold text-white">
           {inicial}
         </span>
-        <span className={compacto ? "sr-only" : "truncate"}>{nombre}</span>
-        <span aria-hidden="true" className="text-gray-700">
-          ⌄
-        </span>
+        <span className={clasesNombre(compacto)}>{nombre}</span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="size-4 shrink-0 text-gray-700"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
         <span className="sr-only">, menú de la cuenta</span>
       </button>
       {abierto ? (
@@ -95,12 +118,12 @@ function Desplegable({ nombre, compacto }: { nombre: string; compacto: boolean }
           className="absolute right-0 z-30 mt-2 w-56 overflow-hidden rounded-xl border border-gray-200 bg-white py-1 shadow-lg"
         >
           <li>
-            <Link href="/mis-calculos" onClick={() => setAbierto(false)} className={CLASES_OPCION}>
+            <Link href="/mis-calculos" onClick={() => setAbierto(false)} className={`${CLASES_OPCION} text-gray-900`}>
               Mis cálculos
             </Link>
           </li>
           <li>
-            <Link href="/ajustes" onClick={() => setAbierto(false)} className={CLASES_OPCION}>
+            <Link href="/ajustes" onClick={() => setAbierto(false)} className={`${CLASES_OPCION} text-gray-900`}>
               Ajustes
             </Link>
           </li>
