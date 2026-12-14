@@ -15,8 +15,8 @@ const FRANJA = "-30% 0px -69% 0px";
 /**
  * Menú de anclas del header de la portada (Figma, punto 1 del doc de UX/UI).
  * Hover: semibold sin mover a los vecinos (RESERVA_SEMIBOLD).
- * Activo: la sección que se está viendo al scrollear, en semibold (como el hover) y con subrayado celeste de 2 px,
- * remates redondeados y el ancho del texto. El semibold es una segunda señal: el celeste solo no llega al contraste 3:1.
+ * Activo: la sección que se está viendo al scrollear, en semibold (como el hover) y con subrayado azul Preciar de 2 px,
+ * remates redondeados y el ancho del texto. Azul y no celeste (UX/UI, 14/12): el celeste sobre el crema no llegaba al contraste 3:1.
  * Fuera de esas secciones (hero, CTA, equipo) no se marca ninguna.
  */
 export function MenuSecciones({ secciones }: { secciones: readonly Seccion[] }) {
@@ -62,7 +62,7 @@ export function MenuSecciones({ secciones }: { secciones: readonly Seccion[] }) 
                 <span
                   className={
                     esActiva
-                      ? "relative after:absolute after:inset-x-0 after:-bottom-1.5 after:h-0.5 after:rounded-full after:bg-accent-400 after:content-['']"
+                      ? "relative after:absolute after:inset-x-0 after:-bottom-1.5 after:h-0.5 after:rounded-full after:bg-primary-900 after:content-['']"
                       : undefined
                   }
                 >

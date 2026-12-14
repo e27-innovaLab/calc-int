@@ -81,7 +81,17 @@ export function PieHome({ enlaces }: { enlaces: EnlacePie[] }) {
           </div>
           <div className="flex flex-col gap-1.5">
             <p className="text-xs text-gray-700">{AVISO_LEGAL}</p>
-            <p className="text-sm font-medium text-gray-900">{CREDITOS}</p>
+            {/* «Team27» lleva a la sección del equipo (doc de UX/UI, punto 6). */}
+            <p className="text-sm font-medium text-gray-900">
+              ©2026 Preciar ·{" "}
+              <a
+                href="#quienes-somos"
+                className="rounded underline underline-offset-2 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
+              >
+                Team27
+              </a>{" "}
+              · Un proyecto de InnovaLab
+            </p>
           </div>
         </div>
         <nav aria-label="Enlaces del pie">

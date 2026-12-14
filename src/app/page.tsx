@@ -446,7 +446,7 @@ export default function Home() {
         </section>
 
         {/* Figma «Vista-Integrantes». */}
-        <section id="equipo" aria-labelledby="equipo-titulo" className={SECCION}>
+        <section id="quienes-somos" aria-labelledby="equipo-titulo" className={SECCION}>
           <div className={`${CONTENIDO} gap-8`}>
             <div className="flex flex-col gap-2">
               <h2 id="equipo-titulo" className="text-2xl font-semibold text-gray-900 sm:text-3xl">
@@ -487,7 +487,15 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <PieHome enlaces={[...SECCIONES, { href: "/cuenta", texto: "Iniciar sesión" }, { href: "/cuenta?modo=crear", texto: "Crear cuenta" }]} />
+      {/* «Quiénes somos» solo en el pie, no en el menú de arriba (UX/UI, 14/12). */}
+      <PieHome
+        enlaces={[
+          ...SECCIONES,
+          { href: "#quienes-somos", texto: "Quiénes somos" },
+          { href: "/cuenta", texto: "Iniciar sesión" },
+          { href: "/cuenta?modo=crear", texto: "Crear cuenta" },
+        ]}
+      />
     </>
   );
 }
