@@ -182,7 +182,7 @@ export function ListaCalculos() {
             <label className="flex items-center gap-2 text-sm text-gray-700">
               Ordenar por
               <select
-                className="rounded-lg border border-gray-400 bg-white px-3 py-2 text-sm text-gray-900 focus-visible:outline-2 focus-visible:outline-primary-700"
+                className="flecha-select rounded-lg border border-gray-400 bg-white px-3 py-2 pr-9 text-sm text-gray-900 focus-visible:outline-2 focus-visible:outline-primary-700"
                 value={orden}
                 onChange={(e) => setOrden(e.target.value as Orden)}
               >

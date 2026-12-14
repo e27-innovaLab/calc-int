@@ -277,8 +277,12 @@ function Formulario() {
             </Encabezado>
             <div className="flex flex-col gap-5">
               {esReventa ? (
-                <fieldset className="flex flex-col gap-2">
-                  <legend className="text-sm font-semibold text-gray-900">¿Cómo querés definir tu sueldo?</legend>
+                <fieldset>
+                  {/*
+                    Mismo estilo que las etiquetas de los campos y aire hasta las opciones (doc de UX/UI, Reventa, punto 1).
+                    El espacio va como margen del legend: el `gap` del fieldset no lo separaba (el legend no cuenta como hijo flex).
+                  */}
+                  <legend className="mb-3 text-base font-medium text-gray-900">¿Cómo querés definir tu sueldo?</legend>
                   <div className="flex flex-wrap gap-3">
                     {OPCIONES_SUELDO.map(({ valor, titulo }) => {
                       const elegida = trabajoPropio.modoSueldo === valor;

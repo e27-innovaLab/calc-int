@@ -80,6 +80,18 @@ body {
   }
 }
 
+/*
+ * Flecha propia de los desplegables (doc de UX/UI, Lotes, punto 1): la del navegador quedaba pegada al borde.
+ * Se usa junto con un relleno derecho (pr-9 o pr-10) para que el texto no pise la flecha.
+ */
+@utility flecha-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23374151' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem 1rem;
+}
+
 /* Foco visible en todo elemento interactivo (teclado), con un anillo que se ve sobre fondo claro y oscuro. */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--color-primary-600);

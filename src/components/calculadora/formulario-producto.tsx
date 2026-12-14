@@ -174,7 +174,7 @@ function Formulario() {
             id="unidad-venta"
             aria-invalid={errors.unidadVenta ? true : undefined}
             aria-describedby={errors.unidadVenta ? "unidad-venta-error" : "unidad-venta-nota"}
-            className={clasesCampo(Boolean(errors.unidadVenta))}
+            className={`${clasesCampo(Boolean(errors.unidadVenta))} flecha-select pr-10`}
             {...register("unidadVenta", { onChange: (e) => actualizarConfiguracion({ unidadVenta: e.target.value }) })}
           >
             {UNIDADES_DE_VENTA.map((u) => (

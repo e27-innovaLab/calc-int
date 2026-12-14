@@ -136,7 +136,7 @@ export function ListaConceptos({
                     id={`${idBase}-${fila.id}-base`}
                     value={fila.base ?? "unidad"}
                     onChange={(e) => onCambiarBase(fila.id, e.target.value === "lote" ? "lote" : "unidad")}
-                    className="min-h-10 rounded-lg border border-gray-400 bg-white px-2 text-sm text-gray-900 focus-visible:outline-2 focus-visible:outline-primary-600"
+                    className="flecha-select min-h-10 rounded-lg border border-gray-400 bg-white px-2 pr-9 text-sm text-gray-900 focus-visible:outline-2 focus-visible:outline-primary-600"
                   >
                     <option value="unidad">por unidad</option>
                     <option value="lote">por lote completo</option>
