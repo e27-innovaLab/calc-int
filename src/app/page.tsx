@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 
 import { AccesoCuenta } from "@/components/calculadora/acceso-cuenta";
 import { Logo, PieHome } from "@/components/calculadora/cabecera";
+import { MenuSecciones, type Seccion } from "@/components/navegacion/menu-secciones";
 import { BotonLink } from "@/components/ui/boton";
-import { RESERVA_SEMIBOLD } from "@/components/ui/reserva-semibold";
 
 /** Íconos de línea (estilo del diseño de Figma). Son decorativos: el texto de al lado ya dice lo mismo. */
 function Icono({ children }: { children: ReactNode }) {
@@ -67,7 +67,7 @@ const ICONOS = {
 };
 
 /** Secciones de la portada: el menú de arriba y los enlaces del pie apuntan a estas anclas. */
-const SECCIONES = [
+const SECCIONES: readonly Seccion[] = [
   { href: "#como-funciona", texto: "Cómo funciona" },
   { href: "#que-te-llevas", texto: "Qué te llevás" },
   { href: "#antes-de-empezar", texto: "Antes de empezar" },
@@ -245,21 +245,7 @@ function CabeceraHome() {
         <Link href="/" aria-label="Preciar, ir al inicio" className="relative rounded-md before:absolute before:inset-x-0 before:-inset-y-2 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-700">
           <Logo />
         </Link>
-        <nav aria-label="Secciones" className="hidden lg:block">
-          <ul className="flex items-center gap-8 text-sm font-medium text-gray-900">
-            {SECCIONES.map((s) => (
-              <li key={s.href}>
-                <a
-                  href={s.href}
-                  data-text={s.texto}
-                  className={`${RESERVA_SEMIBOLD} items-center rounded hover:font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700`}
-                >
-                  {s.texto}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <MenuSecciones secciones={SECCIONES} />
         <div className="flex items-center gap-3 sm:gap-5">
           {/* Un solo span: así el gap-2 del botón no se suma al &nbsp; entre «Empezar» y «mi cálculo». */}
           <BotonLink href="/calculadora/producto">
