@@ -7,19 +7,21 @@ import { useState } from "react";
 import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { enlaceCompartido, esCalculoGuardado, guardarCalculo, type ResultadoGuardado } from "@/lib/api-calculos";
+import { useSession } from "@/lib/auth-client";
 import { useCalculoStore } from "@/store/calculo-store";
 
 /**
- * Botón «Guardar en mi cuenta» (versión provisoria del backend, sin diseño final).
- * Guarda el cálculo actual en la base de datos y muestra el link. Si no hay sesión, lo avisa.
- * Si el cálculo cargado es de otra persona, el servidor responde 403 y se muestra el mensaje.
+ * «Actualizar mi cálculo» y «Guardar como cálculo nuevo», en el panel del resumen del paso 5 (doc de UX/UI, Lotes, punto 8).
+ * Solo aparecen al abrir un cálculo guardado y con la sesión iniciada: están ligados a eso. El primer guardado
+ * se hace desde «Ver resumen del cálculo» («Elegí cómo guardarlo»).
+ * Si la sesión venció, lo avisa. Si el cálculo es de otra persona, el servidor responde 403 y se muestra el mensaje.
  */
 export function BotonGuardar() {
   const ruta = usePathname();
   const [guardando, setGuardando] = useState(false);
   const [resultado, setResultado] = useState<ResultadoGuardado | null>(null);
-  // Si el cálculo ya está en la base, «Guardar» lo actualiza; esta bandera habilita además «guardar como nuevo».
   const yaGuardado = useCalculoStore((s) => esCalculoGuardado(s.calculo.id));
+  const { data: sesion } = useSession();
 
   async function guardar(comoNuevo = false) {
     setGuardando(true);
@@ -27,17 +29,19 @@ export function BotonGuardar() {
     setGuardando(false);
   }
 
+  if (!yaGuardado || !sesion) return null;
+
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap gap-3">
-        <Boton onClick={() => guardar()} disabled={guardando}>
-          {guardando ? "Guardando…" : yaGuardado ? "Actualizar mi cálculo" : "Guardar en mi cuenta"}
+    // Mismo formato que el bloque «Descargar resumen» del panel. Botones secundarios: el principal del panel es el PDF.
+    <div className="mt-4 flex flex-col gap-3 border-t border-gray-300 pt-4">
+      <h3 className="text-xs font-bold uppercase tracking-widest text-gray-900">Cálculo guardado</h3>
+      <div className="flex flex-col gap-2">
+        <Boton variante="secundario" className="w-full" onClick={() => guardar()} disabled={guardando}>
+          {guardando ? "Guardando…" : "Actualizar mi cálculo"}
         </Boton>
-        {yaGuardado ? (
-          <Boton variante="secundario" onClick={() => guardar(true)} disabled={guardando}>
-            Guardar como cálculo nuevo
-          </Boton>
-        ) : null}
+        <Boton variante="secundario" className="w-full" onClick={() => guardar(true)} disabled={guardando}>
+          Guardar como cálculo nuevo
+        </Boton>
       </div>
 
       {resultado?.ok ? (

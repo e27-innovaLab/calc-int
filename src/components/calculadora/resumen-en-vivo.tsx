@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
 
+import { BotonGuardar } from "@/components/calculadora/boton-guardar";
 import { DescargarResumen } from "@/components/calculadora/descargar-resumen";
 import { Ayuda } from "@/components/ui/ayuda";
 import { calcularResumenCostos } from "@/domain/motor/costos";
@@ -151,7 +152,13 @@ export function ResumenEnVivo() {
         Solo en el simulador (Figma, Paso 5): descargar el resumen final que arma esa pantalla.
         En celular este bloque queda fuera del panel plegado, siempre a la vista.
       */}
-      {ruta === "/calculadora/simulador" && analisis ? <DescargarResumen producto={nombre.trim()} mostrarVerResumen /> : null}
+      {ruta === "/calculadora/simulador" && analisis ? (
+        <>
+          <DescargarResumen producto={nombre.trim()} mostrarVerResumen />
+          {/* Solo con un cálculo guardado abierto y la sesión iniciada (doc de UX/UI, Lotes, punto 8). */}
+          <BotonGuardar />
+        </>
+      ) : null}
     </aside>
   );
 }
