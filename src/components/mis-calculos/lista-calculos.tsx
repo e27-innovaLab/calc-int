@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { Aviso } from "@/components/ui/aviso";
@@ -14,7 +13,7 @@ import {
   rutaCompartida,
   type ResumenCalculo,
 } from "@/lib/api-calculos";
-import { signOut, useSession } from "@/lib/auth-client";
+import { useSession } from "@/lib/auth-client";
 
 const PASOS: Record<string, string> = {
   configuracion: "Tu producto",
@@ -62,7 +61,6 @@ const fecha = (iso: string) =>
 type Mensaje = { texto: string; error: boolean } | null;
 
 export function ListaCalculos() {
-  const router = useRouter();
   const { data: sesion, isPending } = useSession();
   // null = cargando (o falló); lista vacía = todavía no guardó ninguno.
   const [datos, setDatos] = useState<{ calculos: ResumenCalculo[]; limite: number } | null>(null);
@@ -125,17 +123,11 @@ export function ListaCalculos() {
     await recargar();
   }
 
-  async function cerrarSesion() {
-    await signOut();
-    router.push("/");
-    router.refresh();
-  }
-
   if (isPending) return <p className="text-sm text-gray-700">Cargando tu cuenta…</p>;
 
   if (!sesion) {
     return (
-      <Tarjeta className="flex flex-col items-start gap-4">
+      <Tarjeta className="mx-auto flex max-w-md flex-col items-start gap-4">
         <h1 className="text-2xl font-bold text-gray-900">Mis cálculos</h1>
         <p className="text-gray-700">Iniciá sesión para ver los cálculos que guardaste.</p>
         <BotonLink href="/cuenta?volver=/mis-calculos">Iniciar sesión</BotonLink>
@@ -145,16 +137,11 @@ export function ListaCalculos() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Mis cálculos</h1>
-          <p className="mt-1 text-sm text-gray-700">
-            Sesión iniciada como <span className="font-semibold">{sesion.user.email}</span>
-          </p>
-        </div>
-        <Boton variante="secundario" onClick={cerrarSesion}>
-          Cerrar sesión
-        </Boton>
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight text-gray-900">Mis cálculos</h1>
+        <p className="mt-1 text-sm text-gray-700">
+          Sesión iniciada como <span className="font-semibold">{sesion.user.name || sesion.user.email}</span>
+        </p>
       </div>
 
       <div role="status">

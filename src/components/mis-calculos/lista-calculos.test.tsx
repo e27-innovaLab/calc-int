@@ -9,14 +9,11 @@ import {
   listarMisCalculos,
   type ResumenCalculo,
 } from "@/lib/api-calculos";
-import { signOut, useSession } from "@/lib/auth-client";
+import { useSession } from "@/lib/auth-client";
 
 import { ListaCalculos } from "./lista-calculos";
 
-const router = { push: vi.fn(), refresh: vi.fn() };
-
-vi.mock("next/navigation", () => ({ useRouter: () => router }));
-vi.mock("@/lib/auth-client", () => ({ useSession: vi.fn(), signOut: vi.fn() }));
+vi.mock("@/lib/auth-client", () => ({ useSession: vi.fn() }));
 vi.mock("@/lib/api-calculos", async (importarOriginal) => ({
   ...(await importarOriginal<typeof import("@/lib/api-calculos")>()),
   listarMisCalculos: vi.fn(),
@@ -196,14 +193,13 @@ describe("ListaCalculos", () => {
     expect(screen.queryByText("No pudimos cargar tus cálculos")).not.toBeInTheDocument();
   });
 
-  it("al cerrar sesión vuelve al inicio", async () => {
-    vi.mocked(signOut).mockResolvedValue(undefined as never);
+  it("con nombre muestra el nombre en lugar del email y no tiene botón propio de cerrar sesión", async () => {
+    // «Cerrar sesión» está solo en el menú de usuario de la cabecera.
+    sesion.mockReturnValue({ data: { user: { name: "Ana", email: "ana@correo.com" } }, isPending: false } as never);
     render(<ListaCalculos />);
     await screen.findByText("3 de 5 cálculos guardados");
-
-    await userEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
-
-    expect(signOut).toHaveBeenCalled();
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/"));
+    expect(screen.getByText("Ana")).toBeInTheDocument();
+    expect(screen.queryByText("ana@correo.com")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cerrar sesión" })).not.toBeInTheDocument();
   });
 });
