@@ -9,6 +9,7 @@ import { BarraNavegacion } from "@/components/ui/barra-navegacion";
 import { Boton, BotonLink } from "@/components/ui/boton";
 import { Campo } from "@/components/ui/campo";
 import { CampoMonto } from "@/components/ui/campo-monto";
+import { clasesSeleccion } from "@/components/ui/seleccion";
 import { Tarjeta } from "@/components/ui/tarjeta";
 import { calcularResumenCostos, costoVariableUnitarioDe, insumoSeCargaPorLote } from "@/domain/motor/costos";
 import type { CategoriaCosto } from "@/domain/types";
@@ -196,13 +197,10 @@ function Formulario() {
     <div className="flex flex-col gap-6">
       <div>
         <p className="mb-1 text-xs font-bold uppercase tracking-widest text-primary-600">Paso 2 de 5</p>
-        <h1 className="text-3xl font-bold tracking-tight text-gray-900">
-          {pestana === "fijos" ? "¿Cuánto te cuesta producir?" : "Cargá tus costos"}
-        </h1>
+        {/* Título y bajada fijos: no cambian con la pestaña (doc de UX/UI, Lotes, punto 4). */}
+        <h1 className="text-3xl font-bold tracking-tight text-gray-900">¿Cuánto te cuesta producir?</h1>
         <p className="mt-2 text-lg text-gray-700">
-          {pestana === "fijos"
-            ? "Dividimos en dos grupos: lo que pagás siempre (fijos) y lo que gastás por cada unidad (variables)."
-            : "Dos categorías: costos fijos (incluyendo tu tiempo) y costos variables por unidad."}
+          Dividimos en dos grupos: lo que pagás siempre (fijos) y lo que gastás por cada unidad (variables).
         </p>
       </div>
 
@@ -215,7 +213,7 @@ function Formulario() {
         </Aviso>
       ) : null}
 
-      <div role="tablist" aria-label="Tipo de costos" className="grid grid-cols-2 gap-1 rounded-xl bg-gray-100 p-1">
+      <div role="tablist" aria-label="Tipo de costos" className="grid grid-cols-2 gap-3">
         {(
           [
             ["fijos", "Costos Fijos", ICONO_FIJOS],
@@ -230,9 +228,7 @@ function Formulario() {
             aria-selected={pestana === id}
             aria-controls={`panel-${id}`}
             onClick={() => setPestana(id)}
-            className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-base font-semibold focus-visible:outline-2 focus-visible:outline-primary-600 ${
-              pestana === id ? "bg-white text-primary-700 shadow-sm" : "text-gray-700 hover:text-gray-900"
-            }`}
+            className={clasesSeleccion(pestana === id)}
           >
             {icono}
             {etiqueta}

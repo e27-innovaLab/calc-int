@@ -12,6 +12,7 @@ import { Boton } from "@/components/ui/boton";
 import { Campo, clasesCampo } from "@/components/ui/campo";
 import { DialogoConfirmar } from "@/components/ui/dialogo-confirmar";
 import { CampoMonto } from "@/components/ui/campo-monto";
+import { clasesSeleccion, TildeSeleccion } from "@/components/ui/seleccion";
 import { Tarjeta } from "@/components/ui/tarjeta";
 import { OPCIONES_RUTA, SelectorRuta } from "@/components/calculadora/selector-ruta";
 import { datosQueSePierdenAlCambiarRuta } from "@/domain/calculo";
@@ -198,12 +199,13 @@ function Formulario() {
                   role="radio"
                   aria-checked={p.disponible}
                   disabled={!p.disponible}
-                  className={`w-full rounded-xl border px-4 py-3 text-base font-medium ${
+                  className={`w-full ${
                     p.disponible
-                      ? "border-primary-900 bg-primary-900 text-white"
-                      : "cursor-not-allowed border-gray-200 bg-gray-50 text-gray-500"
+                      ? clasesSeleccion(true)
+                      : "cursor-not-allowed rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-sm font-semibold text-gray-500 sm:px-4"
                   }`}
                 >
+                  {p.disponible ? <TildeSeleccion /> : null}
                   {p.etiqueta}
                 </button>
                 {p.disponible ? null : <span className="text-xs text-gray-500">Próximamente</span>}
