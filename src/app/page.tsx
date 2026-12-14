@@ -58,6 +58,12 @@ const ICONOS = {
       <path d="m5 12 5 5 9-10" />
     </Icono>
   ),
+  // Relleno y no de línea, como en el Figma: es el «in» de la marca.
+  linkedin: (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="size-4">
+      <path d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S.02 4.88.02 3.5 1.13 1 2.5 1s2.48 1.12 2.48 2.5ZM5 8H0v16h5V8Zm7.98 0H8.01v16h4.97v-8.4c0-4.67 6.03-5.05 6.03 0V24H24V13.87c0-7.88-8.92-7.59-11.02-3.71V8Z" />
+    </svg>
+  ),
 };
 
 /** Secciones de la portada: el menú de arriba y los enlaces del pie apuntan a estas anclas. */
@@ -144,6 +150,65 @@ const PREGUNTAS = [
     pregunta: "¿Qué pasa con los datos que cargo?",
     respuesta:
       "No hace falta registrarte. Tu borrador queda solo en tu navegador, y solo se guarda en una cuenta si vos elegís hacerlo. Si querés conservar tu cálculo, descargá el resumen en PDF o como imagen antes de reiniciar.",
+  },
+];
+
+interface Integrante {
+  nombre: string;
+  iniciales: string;
+  rol: string;
+  /** Sin perfil, la tarjeta no muestra el botón. */
+  linkedin?: string;
+}
+
+const EQUIPO: Integrante[] = [
+  {
+    nombre: "Samanta Crisci",
+    iniciales: "SC",
+    rol: "Data Analyst",
+    linkedin: "https://www.linkedin.com/in/samanta-crisci-55299938b",
+  },
+  {
+    nombre: "Lucrecia Finke",
+    iniciales: "LF",
+    rol: "Diseñadora UX/UI",
+    linkedin: "https://ar.linkedin.com/in/lucrecia-finke",
+  },
+  {
+    nombre: "Carina Alejandra Luna",
+    iniciales: "CL",
+    rol: "Frontend",
+    linkedin: "https://www.linkedin.com/in/carina-alejandra-luna",
+  },
+  {
+    nombre: "Melani Milenka Campero Medina",
+    iniciales: "MC",
+    rol: "Diseñadora UX/UI",
+    linkedin: "https://www.linkedin.com/in/melani-milenka-campero-medina-a67479350",
+  },
+  {
+    nombre: "Uriel Ramirez Kloster",
+    iniciales: "UR",
+    rol: "Backend",
+    linkedin: "https://www.linkedin.com/in/uriel-ramirez-kloster",
+  },
+  {
+    nombre: "Joaquín Rodríguez",
+    iniciales: "JR",
+    rol: "Backend",
+    linkedin: "https://www.linkedin.com/in/joaquin-a-rodriguez/",
+  },
+  {
+    nombre: "Belén Ruiz Díaz",
+    iniciales: "BR",
+    rol: "Frontend",
+    linkedin: "https://www.linkedin.com/in/rocio-ruiz-diaz",
+  },
+  {
+    nombre: "Luisa Fernanda Medina",
+    iniciales: "LM",
+    rol: "QA",
+    linkedin: "https://www.linkedin.com/in/luisa-fernanda-medina-6808621b6/",
   },
 ];
 
@@ -391,6 +456,48 @@ export default function Home() {
             <BotonLink href="/calculadora/producto" variante="celeste" tamano="lg">
               Empezar mi cálculo
             </BotonLink>
+          </div>
+        </section>
+
+        {/* Figma «Vista-Integrantes». */}
+        <section id="equipo" aria-labelledby="equipo-titulo" className={SECCION}>
+          <div className={`${CONTENIDO} gap-8`}>
+            <div className="flex flex-col gap-2">
+              <h2 id="equipo-titulo" className="text-2xl font-semibold text-gray-900 sm:text-3xl">
+                Quiénes hacemos Preciar
+              </h2>
+              <p className="text-lg text-gray-900">
+                Pensamos, diseñamos y construimos Preciar entre ocho personas, con la coordinación de María del Valle.
+              </p>
+            </div>
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {EQUIPO.map((p) => (
+                <li key={p.nombre} className="flex flex-col items-start gap-4 rounded-xl border border-gray-300 bg-white p-6">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-18 items-center justify-center rounded-full bg-primary-100 text-2xl font-bold text-primary-900"
+                  >
+                    {p.iniciales}
+                  </span>
+                  <div>
+                    <h3 className="text-lg font-bold text-gray-900">{p.nombre}</h3>
+                    <p className="text-sm text-gray-500">{p.rol}</p>
+                  </div>
+                  {/* mt-auto: el botón queda al pie aunque el nombre de otra tarjeta de la fila ocupe más líneas. */}
+                  {p.linkedin ? (
+                    <a
+                      href={p.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`LinkedIn de ${p.nombre} (se abre en una pestaña nueva)`}
+                      className="mt-auto flex size-11 items-center justify-center rounded-lg border border-gray-300 bg-white text-primary-900 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
+                    >
+                      {ICONOS.linkedin}
+                    </a>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       </main>
