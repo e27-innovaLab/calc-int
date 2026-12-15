@@ -32,12 +32,26 @@ export function MenuUsuario({ compacto = false }: { compacto?: Compacto }) {
   if (isPending) return null;
 
   if (!sesion) {
+    // Figma (doc de UX/UI, punto 7): botón con ícono, del mismo estilo que «Reiniciar», no un link de texto.
     return (
       <Link
         href={`/cuenta?volver=${encodeURIComponent(ruta)}`}
-        className="block max-w-full truncate text-sm font-semibold text-primary-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-primary-600"
+        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-primary-700 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
       >
-        Iniciar sesión
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="size-4 shrink-0"
+        >
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
+        </svg>
+        <span className="whitespace-nowrap">Iniciar sesión</span>
       </Link>
     );
   }
