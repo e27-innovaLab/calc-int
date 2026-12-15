@@ -5,8 +5,7 @@ import { useId, useState, type FormEvent } from "react";
 import { Boton, BotonLink } from "@/components/ui/boton";
 import { Tarjeta } from "@/components/ui/tarjeta";
 import { authClient, useSession } from "@/lib/auth-client";
-
-const LARGO_MAXIMO_NOMBRE = 60;
+import { NOMBRE_USUARIO_MAX, validarNombreUsuario } from "@/lib/nombre-usuario";
 
 const CLASES_CAMPO =
   "min-h-11 w-full rounded-xl border border-gray-400 bg-white px-4 py-2.5 text-base text-gray-900 " +
@@ -48,8 +47,9 @@ function Formulario({ nombreInicial, email }: { nombreInicial: string; email: st
 
   async function alGuardar(e: FormEvent) {
     e.preventDefault();
-    if (!limpio) {
-      setMensaje({ texto: "Escribí tu nombre.", error: true });
+    const errorNombre = validarNombreUsuario(nombre);
+    if (errorNombre) {
+      setMensaje({ texto: errorNombre, error: true });
       return;
     }
     setGuardando(true);
@@ -62,7 +62,7 @@ function Formulario({ nombreInicial, email }: { nombreInicial: string; email: st
     }
     setGuardado(limpio);
     setNombre(limpio);
-    setMensaje({ texto: "Listo, guardamos tu nombre.", error: false });
+    setMensaje({ texto: "Listo, guardamos tu nombre de usuario.", error: false });
   }
 
   return (
@@ -78,20 +78,20 @@ function Formulario({ nombreInicial, email }: { nombreInicial: string; email: st
         <form onSubmit={alGuardar} noValidate className="flex flex-col gap-6">
           <div>
             <label htmlFor={`${id}-nombre`} className="text-sm font-medium text-gray-900">
-              Nombre
+              Nombre de usuario
             </label>
             <input
               id={`${id}-nombre`}
               type="text"
-              autoComplete="name"
-              maxLength={LARGO_MAXIMO_NOMBRE}
+              autoComplete="nickname"
+              maxLength={NOMBRE_USUARIO_MAX}
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
               aria-describedby={`${id}-nombre-ayuda`}
               className={`mt-2 ${CLASES_CAMPO}`}
             />
             <p id={`${id}-nombre-ayuda`} className="mt-2 text-xs text-gray-700">
-              Es el que ves arriba, en tu cuenta.
+              Es el que ves arriba, en tu cuenta. Sin espacios ni símbolos, hasta {NOMBRE_USUARIO_MAX} caracteres.
             </p>
           </div>
 

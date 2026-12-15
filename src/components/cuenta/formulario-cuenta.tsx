@@ -14,11 +14,11 @@ import {
   crearCuentaPideVerificar,
   faltaVerificarEmail,
   mensajeDeErrorDeCuenta,
-  nombreDesdeEmail,
   validarCuenta,
   type ErroresCuenta,
   type ModoCuenta,
 } from "@/lib/cuenta";
+import { NOMBRE_USUARIO_MAX, validarNombreUsuario } from "@/lib/nombre-usuario";
 
 interface Props {
   /** Ruta interna a la que se vuelve al terminar (ya validada con `rutaSegura`). */
@@ -48,6 +48,7 @@ export function FormularioCuenta({ destino, modoInicial, googleHabilitado }: Pro
   const router = useRouter();
   const { data: sesion, isPending } = useSession();
   const [modo, setModo] = useState<ModoCuenta>(modoInicial);
+  const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [verPassword, setVerPassword] = useState(false);
@@ -57,9 +58,11 @@ export function FormularioCuenta({ destino, modoInicial, googleHabilitado }: Pro
   /** Email al que se mandó (o hay que mandar) el enlace de confirmación; si hay valor, se muestra "Revisá tu correo". */
   const [pendienteDeVerificar, setPendienteDeVerificar] = useState<string | null>(null);
   const [reenvio, setReenvio] = useState<"inactivo" | "enviando" | "enviado" | "error">("inactivo");
+  const refNombre = useRef<HTMLInputElement>(null);
   const refEmail = useRef<HTMLInputElement>(null);
   const refPassword = useRef<HTMLInputElement>(null);
   const id = useId();
+  const idNombre = `${id}-nombre`;
   const idEmail = `${id}-email`;
   const idPassword = `${id}-password`;
   const textos = TEXTOS[modo];
@@ -77,7 +80,12 @@ export function FormularioCuenta({ destino, modoInicial, googleHabilitado }: Pro
     setErrorServidor("");
 
     const encontrados = validarCuenta({ modo, email, password });
+    if (modo === "crear") {
+      const errorNombre = validarNombreUsuario(nombre);
+      if (errorNombre) encontrados.nombre = errorNombre;
+    }
     setErrores(encontrados);
+    if (encontrados.nombre) return refNombre.current?.focus();
     if (encontrados.email) return refEmail.current?.focus();
     if (encontrados.password) return refPassword.current?.focus();
 
@@ -87,7 +95,7 @@ export function FormularioCuenta({ destino, modoInicial, googleHabilitado }: Pro
       const { data, error } =
         modo === "entrar"
           ? await signIn.email({ email: correo, password })
-          : await signUp.email({ email: correo, password, name: nombreDesdeEmail(correo) });
+          : await signUp.email({ email: correo, password, name: nombre.trim() });
       if (error) {
         // Cuenta sin confirmar: en vez de un error, se ofrece reenviar el mail.
         if (modo === "entrar" && faltaVerificarEmail(error)) {
@@ -228,6 +236,30 @@ export function FormularioCuenta({ destino, modoInicial, googleHabilitado }: Pro
       </div>
 
       <form onSubmit={enviar} noValidate className="flex flex-col gap-5" aria-busy={enviando}>
+        {modo === "crear" ? (
+          <Campo
+            idControl={idNombre}
+            etiqueta="Nombre de usuario"
+            descripcion={`Es el que verás arriba, en tu cuenta. Sin espacios ni símbolos, hasta ${NOMBRE_USUARIO_MAX} caracteres.`}
+            error={errores.nombre}
+            idError={`${idNombre}-error`}
+          >
+            <input
+              ref={refNombre}
+              id={idNombre}
+              type="text"
+              autoComplete="nickname"
+              maxLength={NOMBRE_USUARIO_MAX}
+              placeholder="Ej: lucrecia"
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+              aria-invalid={Boolean(errores.nombre)}
+              aria-describedby={errores.nombre ? `${idNombre}-error` : undefined}
+              className={clasesCampo(Boolean(errores.nombre))}
+            />
+          </Campo>
+        ) : null}
+
         <Campo idControl={idEmail} etiqueta="Email" error={errores.email} idError={`${idEmail}-error`}>
           <input
             ref={refEmail}
