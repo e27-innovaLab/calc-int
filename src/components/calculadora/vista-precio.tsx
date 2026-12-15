@@ -10,6 +10,7 @@ import { BotonLink } from "@/components/ui/boton";
 import { CampoMonto } from "@/components/ui/campo-monto";
 import { ComoSeCalcula } from "@/components/ui/como-se-calcula";
 import { GraficoPrecio } from "@/components/calculadora/grafico-precio";
+import { clasesSeleccion, TildeSeleccion } from "@/components/ui/seleccion";
 import { Tarjeta } from "@/components/ui/tarjeta";
 import { MARGEN_MAXIMO_PCT, nivelDeMargen, precioPorMargen, type NivelMargen } from "@/domain/motor/precio";
 import { useAnalisisPrecio } from "@/hooks/use-analisis-precio";
@@ -108,7 +109,7 @@ function Precio() {
         </p>
       </div>
 
-      <div role="tablist" aria-label="Cómo definir el precio" className="grid grid-cols-2 gap-1 rounded-xl bg-gray-100 p-1">
+      <div role="tablist" aria-label="Cómo definir el precio" className="grid grid-cols-2 gap-3">
         {PESTAÑAS.map((p) => {
           const activa = modo === p.modo;
           return (
@@ -120,10 +121,9 @@ function Precio() {
               aria-selected={activa}
               aria-controls={`${idPanel}-panel`}
               onClick={() => actualizarPrecio({ modo: p.modo })}
-              className={`rounded-lg px-4 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-primary-600 ${
-                activa ? "bg-white text-primary-600 shadow-sm" : "text-gray-500 hover:text-gray-900"
-              }`}
+              className={clasesSeleccion(activa)}
             >
+              {activa ? <TildeSeleccion /> : null}
               {p.etiqueta}
             </button>
           );
