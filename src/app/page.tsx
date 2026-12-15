@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { AccesoCuenta } from "@/components/calculadora/acceso-cuenta";
+import { AccesoCuenta, InvitacionCuenta } from "@/components/calculadora/acceso-cuenta";
 import { Logo, PieHome } from "@/components/calculadora/cabecera";
 import { MenuSecciones, type Seccion } from "@/components/navegacion/menu-secciones";
 import { BotonLink } from "@/components/ui/boton";
@@ -293,23 +293,7 @@ export default function Home() {
                 Empezar mi cálculo
               </BotonLink>
               <p className="text-sm text-white">No necesitás cuenta. Tu borrador queda solo en tu navegador.</p>
-              <p className="text-sm text-white">
-                ¿Querés guardar tus cálculos?{" "}
-                <Link
-                  href="/cuenta?modo=crear"
-                  className="rounded font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  Creá tu cuenta
-                </Link>{" "}
-                o{" "}
-                <Link
-                  href="/cuenta"
-                  className="rounded font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  iniciá sesión
-                </Link>
-                .
-              </p>
+              <InvitacionCuenta />
             </div>
           </div>
         </section>
