@@ -243,7 +243,18 @@ function Formulario() {
       {pestana === "fijos" ? (
         <div role="tabpanel" id="panel-fijos" aria-labelledby="pestana-fijos" className="flex flex-col gap-6">
           <Tarjeta>
-            <Encabezado titulo="Gastos fijos mensuales">Los que existen aunque no produzcas nada ese mes.</Encabezado>
+            <Encabezado
+              titulo="Gastos fijos mensuales"
+              ayuda={
+                <Ayuda
+                  sobre="gastos fijos mensuales"
+                  texto="Lo que pagás todos los meses aunque no vendas nada."
+                  ejemplo="alquiler, servicios, herramientas."
+                />
+              }
+            >
+              Los que existen aunque no produzcas nada ese mes.
+            </Encabezado>
             <ListaConceptos
               idBase="fijos"
               filas={filasFijas}
