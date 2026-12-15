@@ -155,7 +155,10 @@ const PREGUNTAS = [
 
 interface Integrante {
   nombre: string;
+  /** Se muestran si no hay foto. */
   iniciales: string;
+  /** Foto cuadrada en /public/equipo (288 × 288 px, sin metadatos). */
+  foto?: string;
   rol: string;
   /** Sin perfil, la tarjeta no muestra el botón. */
   linkedin?: string;
@@ -165,48 +168,56 @@ const EQUIPO: Integrante[] = [
   {
     nombre: "Samanta Crisci",
     iniciales: "SC",
+    foto: "/equipo/perfil-samanta.jpg",
     rol: "Data Analyst",
     linkedin: "https://www.linkedin.com/in/samanta-crisci-55299938b",
   },
   {
     nombre: "Lucrecia Finke",
     iniciales: "LF",
+    foto: "/equipo/perfil-lucrecia.jpg",
     rol: "Diseñadora UX/UI",
     linkedin: "https://ar.linkedin.com/in/lucrecia-finke",
   },
   {
     nombre: "Carina Alejandra Luna",
     iniciales: "CL",
+    foto: "/equipo/perfil-carina.jpg",
     rol: "Frontend",
     linkedin: "https://www.linkedin.com/in/carina-alejandra-luna",
   },
   {
     nombre: "Melani Milenka Campero Medina",
     iniciales: "MC",
+    foto: "/equipo/perfil-melani.jpg",
     rol: "Diseñadora UX/UI",
     linkedin: "https://www.linkedin.com/in/melani-milenka-campero-medina-a67479350",
   },
   {
     nombre: "Uriel Ramirez Kloster",
     iniciales: "UR",
+    foto: "/equipo/perfil-uriel.jpg",
     rol: "Backend",
     linkedin: "https://www.linkedin.com/in/uriel-ramirez-kloster",
   },
   {
     nombre: "Joaquín Rodríguez",
     iniciales: "JR",
+    foto: "/equipo/perfil-joaquin.jpg",
     rol: "Backend",
     linkedin: "https://www.linkedin.com/in/joaquin-a-rodriguez/",
   },
   {
     nombre: "Belén Ruiz Díaz",
     iniciales: "BR",
+    foto: "/equipo/perfil-belen.jpg",
     rol: "Frontend",
     linkedin: "https://www.linkedin.com/in/rocio-ruiz-diaz",
   },
   {
     nombre: "Luisa Fernanda Medina",
     iniciales: "LM",
+    foto: "/equipo/perfil-luisa.jpg",
     rol: "QA",
     linkedin: "https://www.linkedin.com/in/luisa-fernanda-medina-6808621b6/",
   },
@@ -459,12 +470,24 @@ export default function Home() {
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {EQUIPO.map((p) => (
                 <li key={p.nombre} className="flex flex-col items-start gap-4 rounded-xl border border-gray-300 bg-white p-6">
-                  <span
-                    aria-hidden="true"
-                    className="flex size-18 items-center justify-center rounded-full bg-primary-100 text-2xl font-bold text-primary-900"
-                  >
-                    {p.iniciales}
-                  </span>
+                  {/* alt vacío: el nombre está justo al lado, la foto no suma información para un lector de pantalla. */}
+                  {p.foto ? (
+                    <Image
+                      src={p.foto}
+                      alt=""
+                      width={72}
+                      height={72}
+                      sizes="72px"
+                      className="size-18 rounded-full bg-primary-100 object-cover"
+                    />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="flex size-18 items-center justify-center rounded-full bg-primary-100 text-2xl font-bold text-primary-900"
+                    >
+                      {p.iniciales}
+                    </span>
+                  )}
                   <div>
                     <h3 className="text-lg font-bold text-gray-900">{p.nombre}</h3>
                     <p className="text-sm text-gray-500">{p.rol}</p>
