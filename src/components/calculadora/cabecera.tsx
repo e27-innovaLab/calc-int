@@ -54,14 +54,15 @@ export function Pie({ oculto = false }: { oculto?: boolean }) {
   return (
     // `oculto` (visibility: hidden) reserva el lugar del pie sin mostrarlo: mientras se lee el borrador el contenido
     // todavía es un esqueleto corto y el pie «saltaba» hacia abajo al llenarse la pantalla.
-    <footer className={oculto ? "invisible mt-auto bg-gray-100" : "mt-auto bg-gray-100"}>
+    // Borde superior y textos de 12 px, con el aviso centrado (doc de UX/UI, punto 10).
+    <footer className={`mt-auto border-t border-gray-200 bg-gray-100${oculto ? " invisible" : ""}`}>
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-8 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
         <div>
           <Logo />
-          <p className="mt-1 text-sm text-gray-700 lg:whitespace-nowrap">{LEMA}</p>
+          <p className="mt-1 text-xs text-gray-700 lg:whitespace-nowrap">{LEMA}</p>
         </div>
-        <p className="text-xs text-gray-700">{AVISO_LEGAL}</p>
-        <p className="text-sm text-gray-900 lg:whitespace-nowrap">{CREDITOS}</p>
+        <p className="text-xs text-gray-700 lg:text-center">{AVISO_LEGAL}</p>
+        <p className="text-xs font-medium text-gray-900 lg:whitespace-nowrap">{CREDITOS}</p>
       </div>
     </footer>
   );
