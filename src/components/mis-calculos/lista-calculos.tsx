@@ -14,6 +14,7 @@ import {
   type ResumenCalculo,
 } from "@/lib/api-calculos";
 import { useSession } from "@/lib/auth-client";
+import { useCalculoStore } from "@/store/calculo-store";
 
 const PASOS: Record<string, string> = {
   configuracion: "Tu producto",
@@ -115,6 +116,16 @@ export function ListaCalculos() {
     setPorBorrar(null);
     if (!c) return;
     const ok = await borrarCalculoGuardado(c.id);
+    if (ok) {
+      // Si el cálculo borrado es el que quedó cargado en este navegador, limpiamos el borrador local
+      // para que la calculadora no siga autocompletando datos de un cálculo que ya no existe.
+      // Es condicional: si estabas trabajando en OTRO cálculo, no te lo tocamos.
+      // skipHydration: el store puede no haber leído localStorage en esta página, así que lo forzamos antes de comparar.
+      await useCalculoStore.persist.rehydrate();
+      if (useCalculoStore.getState().calculo.id === c.id) {
+        useCalculoStore.getState().reiniciar();
+      }
+    }
     setMensaje(
       ok
         ? { texto: `Borraste «${c.nombre.trim() || "cálculo sin nombre"}».`, error: false }

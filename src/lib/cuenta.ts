@@ -11,7 +11,7 @@ export interface DatosCuenta {
   password: string;
 }
 
-export type ErroresCuenta = Partial<Record<"email" | "password", string>>;
+export type ErroresCuenta = Partial<Record<"nombre" | "email" | "password", string>>;
 
 const FORMATO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
