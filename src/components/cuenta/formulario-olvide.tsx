@@ -9,6 +9,7 @@ import { Campo, clasesCampo } from "@/components/ui/campo";
 import { Tarjeta } from "@/components/ui/tarjeta";
 import { requestPasswordReset } from "@/lib/auth-client";
 import { esEmailValido } from "@/lib/password";
+import { Turnstile, captchaHabilitado } from "@/components/cuenta/turnstile";
 
 /**
  * «Olvidé mi contraseña»: se pide el email y se manda un enlace para elegir una nueva.
@@ -20,6 +21,8 @@ export function FormularioOlvide() {
   const [errorServidor, setErrorServidor] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [enviadoA, setEnviadoA] = useState<string | null>(null);
+  const [tokenCaptcha, setTokenCaptcha] = useState<string | null>(null);
+  const [reinicioCaptcha, setReinicioCaptcha] = useState(0);
   const refEmail = useRef<HTMLInputElement>(null);
   const idEmail = `${useId()}-email`;
 
@@ -39,10 +42,21 @@ export function FormularioOlvide() {
     }
     setError("");
 
+    if (captchaHabilitado && !tokenCaptcha) {
+      setErrorServidor("Esperá un momento a que termine la verificación de seguridad y probá de nuevo.");
+      return;
+    }
+
     setEnviando(true);
     try {
       // redirectTo: adónde lleva el enlace del mail (se le agrega ?token=...).
-      const { error: errorEnvio } = await requestPasswordReset({ email: correo, redirectTo: "/restablecer" });
+      // El token del captcha (si hay) viaja en el header que valida el servidor.
+      const datos = { email: correo, redirectTo: "/restablecer" };
+      const { error: errorEnvio } = tokenCaptcha
+        ? await requestPasswordReset(datos, { headers: { "x-captcha-response": tokenCaptcha } })
+        : await requestPasswordReset(datos);
+      // El token del captcha es de un solo uso: pedimos uno nuevo para el próximo intento.
+      setReinicioCaptcha((n) => n + 1);
       // Solo se avisa si hubo demasiados intentos o una falla del servidor; el resto se muestra igual
       // exista o no la cuenta, para no revelar qué emails están registrados.
       if (errorEnvio?.status === 429) {
@@ -55,6 +69,7 @@ export function FormularioOlvide() {
       }
       setEnviadoA(correo);
     } catch {
+      setReinicioCaptcha((n) => n + 1);
       setErrorServidor("No pudimos enviar el enlace. Probá de nuevo en unos minutos.");
     } finally {
       setEnviando(false);
@@ -111,6 +126,8 @@ export function FormularioOlvide() {
             </Aviso>
           </div>
         ) : null}
+
+        <Turnstile onToken={setTokenCaptcha} reiniciar={reinicioCaptcha} />
 
         <Boton type="submit" disabled={enviando} className="w-full">
           {enviando ? "Enviando…" : "Enviarme el enlace"}

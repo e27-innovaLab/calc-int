@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
+import { captcha } from "better-auth/plugins";
 
 import { getDb } from "@/db";
 import { account, session, user, verification } from "@/db/schema";
@@ -13,12 +14,27 @@ import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/password";
  *  - BETTER_AUTH_URL: URL base de la app (http://localhost:3000 en desarrollo).
  *  - GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET: opcionales; si faltan, no se habilita el login con Google.
  *  - GMAIL_USER / GMAIL_APP_PASSWORD: para enviar los mails de verificación y de reseteo (ver src/lib/mail.ts).
+ *  - TURNSTILE_SECRET_KEY: opcional; si está, se exige captcha (Cloudflare Turnstile) en login, registro y
+ *    pedido de reseteo. Tiene que ir junto con NEXT_PUBLIC_TURNSTILE_SITE_KEY en el cliente (ver turnstile.tsx).
  *
  * Se crea la primera vez que se usa (ver `getAuth`), no al importar, para no exigir variables durante `next build`.
  */
 function crearAuth() {
   const googleClientId = process.env.GOOGLE_CLIENT_ID;
   const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
+
+  // Captcha anti-bots (Cloudflare Turnstile). Solo se activa si está la clave secreta; si no, no se exige
+  // (así en desarrollo o sin claves el login sigue andando). El token se valida en estos endpoints.
+  const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
+  const pluginCaptcha = turnstileSecret
+    ? [
+        captcha({
+          provider: "cloudflare-turnstile",
+          secretKey: turnstileSecret,
+          endpoints: ["/sign-in/email", "/sign-up/email", "/forget-password", "/request-password-reset"],
+        }),
+      ]
+    : [];
 
   // Verificación de email obligatoria en producción (y en desarrollo si ya configuraste el envío de mails).
   // En desarrollo sin Gmail configurado no se exige, para poder probar rápido; el mail igual se "envía" a la consola.
@@ -89,8 +105,8 @@ function crearAuth() {
         "/send-verification-email": { window: 60, max: 3 },
       },
     },
-    // Tiene que ser el ÚLTIMO plugin de la lista: escribe las cookies de sesión desde Server Actions.
-    plugins: [nextCookies()],
+    // nextCookies() tiene que ser el ÚLTIMO plugin de la lista: escribe las cookies de sesión desde Server Actions.
+    plugins: [...pluginCaptcha, nextCookies()],
   });
 }
 

@@ -19,6 +19,7 @@ import {
   type ModoCuenta,
 } from "@/lib/cuenta";
 import { NOMBRE_USUARIO_MAX, validarNombreUsuario } from "@/lib/nombre-usuario";
+import { Turnstile, captchaHabilitado } from "@/components/cuenta/turnstile";
 
 interface Props {
   /** Ruta interna a la que se vuelve al terminar (ya validada con `rutaSegura`). */
@@ -58,6 +59,9 @@ export function FormularioCuenta({ destino, modoInicial, googleHabilitado }: Pro
   /** Email al que se mandó (o hay que mandar) el enlace de confirmación; si hay valor, se muestra "Revisá tu correo". */
   const [pendienteDeVerificar, setPendienteDeVerificar] = useState<string | null>(null);
   const [reenvio, setReenvio] = useState<"inactivo" | "enviando" | "enviado" | "error">("inactivo");
+  // Captcha (Turnstile). El token es de un solo uso: se reinicia el widget tras cada intento fallido.
+  const [tokenCaptcha, setTokenCaptcha] = useState<string | null>(null);
+  const [reinicioCaptcha, setReinicioCaptcha] = useState(0);
   const refNombre = useRef<HTMLInputElement>(null);
   const refEmail = useRef<HTMLInputElement>(null);
   const refPassword = useRef<HTMLInputElement>(null);
@@ -89,14 +93,24 @@ export function FormularioCuenta({ destino, modoInicial, googleHabilitado }: Pro
     if (encontrados.email) return refEmail.current?.focus();
     if (encontrados.password) return refPassword.current?.focus();
 
+    // El captcha (si está activo) debe estar resuelto antes de mandar.
+    if (captchaHabilitado && !tokenCaptcha) {
+      setErrorServidor("Esperá un momento a que termine la verificación de seguridad y probá de nuevo.");
+      return;
+    }
+
     setEnviando(true);
     const correo = email.trim();
+    // El token del captcha es de un solo uso; viaja en el header que valida el servidor.
+    const opcionesCaptcha = tokenCaptcha ? { headers: { "x-captcha-response": tokenCaptcha } } : undefined;
     try {
       const { data, error } =
         modo === "entrar"
-          ? await signIn.email({ email: correo, password })
-          : await signUp.email({ email: correo, password, name: nombre.trim() });
+          ? await signIn.email({ email: correo, password }, opcionesCaptcha)
+          : await signUp.email({ email: correo, password, name: nombre.trim() }, opcionesCaptcha);
       if (error) {
+        // Se usó el token: pedimos uno nuevo para el próximo intento.
+        setReinicioCaptcha((n) => n + 1);
         // Cuenta sin confirmar: en vez de un error, se ofrece reenviar el mail.
         if (modo === "entrar" && faltaVerificarEmail(error)) {
           setReenvio("inactivo");
@@ -115,6 +129,7 @@ export function FormularioCuenta({ destino, modoInicial, googleHabilitado }: Pro
       router.replace(destino);
       router.refresh();
     } catch {
+      setReinicioCaptcha((n) => n + 1);
       setErrorServidor(mensajeDeErrorDeCuenta(null));
     } finally {
       setEnviando(false);
@@ -323,6 +338,8 @@ export function FormularioCuenta({ destino, modoInicial, googleHabilitado }: Pro
             </Aviso>
           </div>
         ) : null}
+
+        <Turnstile onToken={setTokenCaptcha} reiniciar={reinicioCaptcha} />
 
         <Boton type="submit" disabled={enviando} className="w-full">
           {enviando ? textos.enviando : textos.boton}
